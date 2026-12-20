@@ -49,23 +49,36 @@ describe('Заявка покупателя', () => {
   })
 
   it('сохраняет сроки, номера, количество и подытоги', () => {
-    const groups = groupByEta(order.items)
+    const groups = groupByEta(createDemo(3))
     expect(groups.map(g => [g.label, g.rows.map(r => r.id), g.total])).toEqual([
       ['2-3 рабочих дня', [1, 2, 3, 4, 5, 6, 7], 6_584_400],
       ['5-7 рабочих дней', [8, 9], 6_594_200],
-      ['Уточняем срок', [10], null],
+      ['Без предложения', [10], null],
     ])
-    expect(groupByEta(createDemo(1).items)).toHaveLength(1)
-    expect(groupByEta(createDemo(2).items).map(g => g.total)).toEqual([5_018_400, null])
+  })
+
+  it('до начала подбора все десять позиций ждут предложения без суммы', () => {
+    const groups = groupByEta(createDemo(1))
+    expect(groups).toHaveLength(1)
+    expect(groups[0]).toMatchObject({ label: 'Ожидают подбора', count: 0, total: null })
+    expect(groups[0].rows.map(row => row.id)).toEqual(source.items.map(row => row.id))
+  })
+
+  it('из семи позиций без предложения на следующем этапе остаётся тройник', () => {
+    const groups = groupByEta(createDemo(2))
+    expect(groups.map(g => g.total)).toEqual([5_018_400, null])
+    expect(groups[1].rows.map(row => row.id)).toEqual([4, 5, 6, 7, 8, 9, 10])
+    const pending = groupByEta(createDemo(3)).find(group => group.key === 'pending')
+    expect(pending?.rows.map(row => row.id)).toEqual([10])
   })
 
   it('различает неизвестный срок отгрузки и отсутствие цены', () => {
-    const rows = structuredClone(order.items)
-    rows[0].shippingEta = null
-    const groups = groupByEta(rows)
-    expect(groups.find(g => g.key === 'unknown')?.total).toBe(1_630_400)
-    expect(groups.find(g => g.key === 'pending')?.total).toBeNull()
-    expect(totals(rows).total).toBe(order.totalKopecks)
+    const demo = structuredClone(createDemo(2))
+    demo.items[0].shippingEta = null
+    const groups = groupByEta(demo)
+    expect(groups.find(g => g.key === 'unknown')).toMatchObject({ label: 'Уточняем срок', total: 1_630_400 })
+    expect(groups.find(g => g.key === 'pending')).toMatchObject({ label: 'Без предложения', total: null })
+    expect(totals(demo.items).total).toBe(5_018_400)
   })
 
   it('отображает копейки только при необходимости', () => {

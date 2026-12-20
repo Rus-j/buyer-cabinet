@@ -89,7 +89,8 @@ export function createDemo(stage: Stage, data = order) {
 export type Demo = ReturnType<typeof createDemo>
 
 // Отдельная группа для оценённых товаров без срока сохраняет их стоимость.
-export function groupByEta(items: Line[]) {
+export function groupByEta({ items, stage }: Pick<Demo, 'items' | 'stage'>) {
+  const pendingLabel = stage === 1 ? 'Ожидают подбора' : 'Без предложения'
   const groups = new Map<string, Line[]>()
   for (const row of items) {
     const key = row.status === 'pending' ? 'pending' : row.shippingEta || 'unknown'
@@ -99,7 +100,7 @@ export function groupByEta(items: Line[]) {
   }
   return Array.from(groups, ([key, rows]) => ({
     key, rows,
-    label: rows[0].shippingEta?.replace(/ после оплаты$/, '') || 'Уточняем срок',
+    label: key === 'pending' ? pendingLabel : rows[0].shippingEta?.replace(/ после оплаты$/, '') || 'Уточняем срок',
     ...totals(rows),
   }))
 }

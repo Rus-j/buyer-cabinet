@@ -1,3 +1,5 @@
+import { useRef } from 'react'
+import { flushSync } from 'react-dom'
 import { groupByEta, money, positions, type Demo, type Line, type Matched } from '../order'
 import { Icon } from './Icon'
 
@@ -84,20 +86,23 @@ function Lines({ rows, demo, label }: { rows: Line[], demo: Demo, label: string 
 }
 
 function Shipment({ demo, expanded, onExpand }: Pick<ProductProps, 'demo' | 'expanded' | 'onExpand'>) {
+  const pendingNote = demo.stage === 1 ? 'Срок пока неизвестен' : demo.invoice ? 'Вне счёта' : 'В подборе'
   return (
     <div className="shipment">
       <h3>Отгрузка после оплаты</h3>
-      <p>Сроки указаны в рабочих днях. Дата доставки пока неизвестна.</p>
-      {groupByEta(demo.items).map(({ key, rows, label, total }, index) => {
+      <p>{demo.stage === 1
+        ? 'Сроки отгрузки появятся вместе с предложениями по товарам.'
+        : 'Сроки указаны в рабочих днях. Дата доставки пока неизвестна.'}</p>
+      {groupByEta(demo).map(({ key, rows, label, total }, index) => {
         const open = expanded.includes(key)
         const id = 'group-' + index
         return (
           <section className="shipment-group" key={key}>
             <h4>
-              <button className="group-toggle panel" aria-expanded={open}
+              <button className={'group-toggle panel' + (demo.stage === 1 ? ' awaiting' : '')} aria-expanded={open}
                 aria-controls={id} onClick={() => onExpand(key)}>
                 <span>{label}<small>{positions(rows.length)}</small></span>
-                <span>{total !== null ? money(total) : demo.invoice ? 'Вне счёта' : 'В подборе'}</span>
+                <span>{total !== null ? money(total) : pendingNote}</span>
                 <Icon name="down" />
               </button>
             </h4>
@@ -118,13 +123,27 @@ function backToTop() {
 
 export function Products(props: ProductProps) {
   const { demo, view, onView } = props
+  const toolbar = useRef<HTMLDivElement>(null)
+
+  function changeView(next: View, button: HTMLButtonElement) {
+    if (view === next) return
+    button.focus({ preventScroll: true })
+    // После замены списка браузер может сам ограничить прокрутку по новой высоте.
+    flushSync(() => onView(next))
+    const panel = toolbar.current
+    const content = panel?.nextElementSibling
+    if (!panel || !content) return
+    const offset = content.getBoundingClientRect().top - panel.getBoundingClientRect().bottom
+    if (offset < 0) window.scrollBy({ top: Math.floor(offset) })
+  }
+
   return (
     <section className="products" aria-labelledby="product-heading">
-      <div className="products-head">
+      <div className="products-head" ref={toolbar}>
         <h2 id="product-heading">Товары <span>{demo.items.length}</span></h2>
         <div className="switch" role="group" aria-label="Группировка товаров">
-          <button aria-pressed={view === 'request'} onClick={() => onView('request')}>По заявке</button>
-          <button aria-pressed={view === 'eta'} onClick={() => onView('eta')}>По срокам</button>
+          <button aria-pressed={view === 'request'} onClick={e => changeView('request', e.currentTarget)}>По заявке</button>
+          <button aria-pressed={view === 'eta'} onClick={e => changeView('eta', e.currentTarget)}>По срокам</button>
         </div>
       </div>
       {view === 'request'

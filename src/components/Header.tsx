@@ -12,7 +12,7 @@ export function Header({ stage, onChange }: { stage: Stage, onChange: (value: St
         </div>
         <span className="caption">Кабинет покупателя</span>
         <label className="picker">
-          <span>Демо</span>
+          <span>Демо<span className="picker-extra"> этапов</span></span>
           <span className="picker-value" aria-hidden="true">{steps[stage - 1]}</span>
           <Icon name="down" />
           <select aria-label="Демо, этап обработки заявки" value={stage}

@@ -68,6 +68,7 @@ button, .download { transition: color .16s, background-color .16s, border-color 
   font-size: 14px;
   font-weight: 680;
 }
+.picker-extra { display: none; }
 .picker-value {
   margin-left: 14px;
   padding-left: 16px;
@@ -159,6 +160,8 @@ h1 { font-size: 38px; letter-spacing: -.006em; }
 }
 .drawing img { display: block; width: 100%; aspect-ratio: 1.65; object-fit: contain; }
 .exception { gap: 26px; margin-top: 8px; flex-wrap: wrap; row-gap: 0; }
+.exception-qty { white-space: nowrap; }
+.exception-qty::before { content: '·'; margin: 0 .45em 0 .2em; }
 .exception button { gap: 14px; color: var(--accent); }
 .exception button::before { height: 18px; margin-right: 3px; }
 .invoice { padding: 16px 25px 17px; display: flex; flex-direction: column; color: var(--muted); }
@@ -228,7 +231,7 @@ h1 { font-size: 38px; letter-spacing: -.006em; }
   .top-inner { min-height: 60px; }
   .brand { font-size: 18px; }
   .picker { padding-inline: 17px 12px; gap: 10px; }
-  .picker-value, .desktop-intro, .payer button::before, .exception button::before { display: none; }
+  .picker-value, .payer button::before, .exception button::before { display: none; }
   .identity-top { flex-direction: column; align-items: stretch; gap: 0; padding: 17px 0 4px; }
   h1 { font-size: 28px; }
   .payer { justify-content: space-between; gap: 6px; }
@@ -251,10 +254,10 @@ h1 { font-size: 38px; letter-spacing: -.006em; }
   .bars .done { background: var(--green); }
   .bars .current { background: #f55523; }
   .steps { display: none; }
-  .steps.expanded { display: flex; flex-direction: column; gap: 10px; border: 0; padding: 14px 0 12px; font-size: 14px; }
+  .steps.expanded { display: flex; flex-direction: column; gap: 8px; border: 0; padding: 10px 0 8px; font-size: 14px; }
   .steps li:not(:last-child)::after { display: none; }
   .steps li { gap: 9px; }
-  .future-note { display: block; font-size: 14px; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+  .future-note { display: block; font-size: 14px; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 8px; }
   .summary-body { grid-template-columns: 1fr min(36%, 150px); column-gap: 6px; padding-top: 8px; }
   .summary-text { grid-column: 1 / -1; border-bottom: 1px solid var(--line); padding-bottom: 15px; margin-bottom: 8px; }
   .summary-text h2 { font-size: clamp(18px, 5.45vw, 24px); }
@@ -279,8 +282,12 @@ h1 { font-size: 38px; letter-spacing: -.006em; }
 @media (max-width: 470px) {
   .details dl > div:nth-child(n + 3) { grid-column: 1 / -1; }
 }
+@media (min-width: 351px) and (max-width: 740px) {
+  .picker-extra { display: inline; }
+}
 @media (min-width: 351px) and (max-width: 460px) {
-  .exception-qty { display: none; }
+  .exception-qty { display: block; color: var(--muted); font-size: 14px; margin-top: 2px; }
+  .exception-qty::before { content: none; }
 }
 @media (max-width: 389px) {
   .payer button { gap: 5px; }
@@ -305,6 +312,16 @@ h1 { font-size: 38px; letter-spacing: -.006em; }
   .bill { column-gap: 8px; }
   .amount { font-size: 30px; }
   .unpaid { font-size: 11px; }
+}
+@media (max-width: 389px) and (max-height: 700px) {
+  .identity-top { padding-block: 11px 0; }
+  .panels { gap: 10px; }
+  .summary { padding-block: 12px 10px; }
+  .summary-body { padding-top: 5px; }
+  .summary-text { padding-bottom: 10px; margin-bottom: 5px; }
+  .exception { margin-top: 2px; }
+  .invoice { padding-top: 12px; }
+  .disclaimer { margin-bottom: 10px; }
 }
 @media (max-width: 740px) and (min-height: 660px) {
   .top { position: sticky; top: 0; z-index: 3; }

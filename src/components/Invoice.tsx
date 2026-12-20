@@ -25,7 +25,7 @@ export function Invoice({ demo }: { demo: Demo }) {
       )}
       {invoice ? (
         <>
-          <p className="disclaimer">После подбора итог может измениться.</p>
+          <p className="disclaimer">Тройник пока не входит в счёт. Когда узнаем цену, сумма заявки может измениться.</p>
           <a className="download" href={import.meta.env.BASE_URL + 'materials/' + invoice.filename}
             download={invoice.filename}>
             Скачать счёт <span>PDF</span> <Icon name="download" size={20} />

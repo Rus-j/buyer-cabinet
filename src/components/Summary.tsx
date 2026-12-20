@@ -3,6 +3,12 @@ import { positions, steps, type Demo, type Stage } from '../order'
 import tee from '../assets/tee.svg'
 import { Icon } from './Icon'
 
+const nextStep: Record<Stage, string> = {
+  1: 'На этапе «В работе» появятся первые предложения.',
+  2: 'На следующем этапе можно будет сверить счёт с подобранными товарами.',
+  3: 'Подбор завершится, когда для каждой позиции будет предложение.',
+}
+
 function Steps({ stage }: { stage: Stage }) {
   const [open, setOpen] = useState(false)
   const state = (index: number) => index + 1 < stage ? 'done' : index + 1 === stage ? 'current' : 'future'
@@ -30,7 +36,7 @@ function Steps({ stage }: { stage: Stage }) {
           )
         })}
       </ol>
-      {open && <p className="future-note">Когда подберём последний товар, можно будет сверить обновлённое предложение.</p>}
+      {open && <p className="future-note">{nextStep[stage]}</p>}
     </div>
   )
 }
@@ -45,16 +51,16 @@ export function Summary({ demo, onJump }: { demo: Demo, onJump: (id: number) => 
       <div className="summary-body">
         <div className="summary-text">
           <h2 id="progress-title">Подобрано {count} из {positions(items.length)}</h2>
-          {stage === 1 && <p>Заявку получили. Дальше проверим список и начнём подбор. От вас пока ничего не требуется.</p>}
-          {stage === 2 && <p>Подбираем ещё {positions(remaining)}. Когда подготовим счёт, он появится здесь.</p>}
+          {stage === 1 && <p>Заявку получили. Сначала проверим список и начнём подбор. От вас пока ничего не требуется.</p>}
+          {stage === 2 && <p>Подбираем ещё {positions(remaining)}. Счёт появится здесь, когда будет готов.</p>}
           {stage === 3 && (
-            <p><span className="desktop-intro">Можно сверить товары со счётом. </span>По тройнику уточняем цену и срок. <span className="no-action">Пока ничего делать не&nbsp;нужно.</span></p>
+            <p>Уточняем цену и срок отгрузки тройника. Предложение обновится после подбора. <span className="no-action">От вас пока ничего не&nbsp;требуется.</span></p>
           )}
         </div>
         {exception ? (
           <>
             <div className="exception">
-              <strong>{exception.clientName}<span className="exception-qty">&nbsp; ·&nbsp; {exception.quantity}&nbsp;{exception.unit}</span></strong>
+              <strong>{exception.clientName} <span className="exception-qty">{exception.quantity}&nbsp;{exception.unit}</span></strong>
               <button onClick={() => onJump(exception.id)}>К позиции {exception.id} <Icon name="jump" /></button>
             </div>
             <div className="drawing" aria-hidden="true"><img src={tee} alt="" /></div>
